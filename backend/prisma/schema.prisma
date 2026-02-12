@@ -1,0 +1,125 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Location {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(255)
+  latitude  Float
+  longitude Float
+  address   String?  @db.Text
+  type      String   @db.VarChar(50) // 'water_pump', 'school', 'healthcare', etc.
+  imageUrl  String?  @db.Text
+
+  claims    Claim[]
+  signals   Signal[]
+  audits    Audit[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([type])
+  @@index([latitude, longitude])
+}
+
+model Claim {
+  id          Int     @id @default(autoincrement())
+  title       String  @db.VarChar(255)
+  description String? @db.Text
+  status      String  @db.VarChar(50) // 'active', 'broken', 'repaired', 'verified'
+  severity    Int     @default(1) // 1-5 scale
+  
+  locationId  Int
+  location    Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  userId      String? @db.VarChar(255) // Mobile user ID
+  signals     Signal[]
+  audits      Audit[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([locationId])
+  @@index([status])
+  @@index([userId])
+}
+
+model Signal {
+  id          Int      @id @default(autoincrement())
+  deviceType  String   @db.VarChar(50) // 'android', 'keypad_sms', 'web'
+  signalType  String   @db.VarChar(50) // 'vibration', 'location', 'sms', 'humidity', etc.
+  payload     Json     // Flexible data: { "vibration": 2.5, "wifi": "PublicNet", "confidence": 85 }
+  confidence  Float    @default(0.5) // 0-1 scale
+  
+  locationId  Int
+  location    Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  
+  claimId     Int?
+  claim       Claim?   @relation(fields: [claimId], references: [id], onDelete: SetNull)
+
+  latitude    Float?
+  longitude   Float?
+  
+  createdAt   DateTime @default(now())
+
+  @@index([locationId])
+  @@index([claimId])
+  @@index([deviceType])
+  @@index([createdAt])
+}
+
+model Audit {
+  id          Int     @id @default(autoincrement())
+  confidence  Float   // 0-100 confidence score from AI
+  aiAnalysis  String  @db.Text // Full AI response stored as JSON string
+  reasoning   String? @db.Text
+  
+  locationId  Int
+  location    Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  
+  claimId     Int?
+  claim       Claim?  @relation(fields: [claimId], references: [id], onDelete: SetNull)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([locationId])
+  @@index([claimId])
+  @@index([confidence])
+  @@index([createdAt])
+}
+
+model SmsLog {
+  id          Int     @id @default(autoincrement())
+  sender      String  @db.VarChar(255)
+  message     String  @db.Text
+  parsed      Json?   // Parsed message data
+  processed   Boolean @default(false)
+  
+  createdAt   DateTime @default(now())
+
+  @@index([sender])
+  @@index([processed])
+}
+
+model AuditLog {
+  id          Int     @id @default(autoincrement())
+  action      String  @db.VarChar(255)
+  resource    String  @db.VarChar(255)
+  resourceId  Int?
+  status      String  @db.VarChar(50)
+  details     Json?
+  
+  createdAt   DateTime @default(now())
+
+  @@index([resource])
+  @@index([status])
+}

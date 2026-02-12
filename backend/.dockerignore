@@ -1,0 +1,44 @@
+# Build Stage
+node-modules/
+dist/
+build/
+.next/
+.expo/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Database
+postgres_data/
+
+# Testing
+coverage/
+.nyc_output/
+
+# Cache
+.eslintcache
+.prettier.cache
+
+# Mobile
+android/
+ios/
+.gradle/
+.m2/

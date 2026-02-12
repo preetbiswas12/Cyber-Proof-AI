@@ -1,0 +1,37 @@
+{
+  "name": "civic-proof-ai",
+  "version": "1.0.0",
+  "description": "Production-grade AI-powered civic infrastructure verification system",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "bash setup.sh || cmd /c setup.bat",
+    "backend:dev": "cd backend && npm run dev",
+    "backend:build": "cd backend && npm run build",
+    "backend:start": "cd backend && npm start",
+    "mobile:dev": "cd mobile-app && npm start",
+    "mobile:build": "cd mobile-app && npm run build:android && npm run build:ios",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "db:migrate": "cd backend && prisma db push",
+    "db:seed": "cd backend && npm run db:seed",
+    "db:studio": "cd backend && prisma studio",
+    "lint": "cd backend && npm run lint && cd ../mobile-app && npm run lint",
+    "format": "cd backend && npm run format && cd ../mobile-app && npm run format"
+  },
+  "keywords": [
+    "civic",
+    "infrastructure",
+    "ai",
+    "mobile",
+    "react-native",
+    "fastify",
+    "typescript"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
